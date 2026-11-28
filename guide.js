@@ -13,7 +13,7 @@
     ['Setups, saving and display', [
       'Choose New setup for a blank recipe. Profit shuffle estimates earnings from selling the output. Buy or craft compares the cost of acquiring it ready-made with making it. Use the setup type selector to switch.',
       'Saved setups groups recipes by type. Organize setups changes their order and category. Duplicate makes an editable copy. Delete removes the selected setup after confirmation.',
-      'Recipes, sales and preferences save automatically in this browser on this device. Clearing site data removes them. WoW coin icons switches between coins and the g, s and c abbreviations. Quick start replays the walkthrough.'
+      'Recipes, sales and preferences save automatically in this browser on this device. Clearing site data removes them. WoW coin icons switches between coins and the g, s and c abbreviations. Guide me starts the bag walkthrough. Your progress saves as you work, including when you close the guide.'
     ]],
     ['Finished items, reagents and recipes', [
       'Type a finished item or reagent and select a suggestion to link its item ID. Check the name and profession to distinguish a finished item from its pattern. Linked names open Wowhead and support item tooltips. You can also type a custom name.',
@@ -89,7 +89,6 @@
   $('import-help').onclick = () => openHelp(true);
   $('help-close').onclick = () => help.close();
 
-  // Practice edits use the normal editor on a temporary copy of browser state.
   const layer = $('tour-layer'), tip = $('tour-tip'), next = $('tour-next');
   const bag = 'Woolen Reagent Bag';
   const prices = ['Price,Name','15000,Woolen Reagent Bag','500,Bolt of Woolen Cloth',
@@ -101,81 +100,106 @@
     return bolt && document.querySelector('[data-recipe-for="' + bolt.id + '"]');
   };
   const steps = [
-    {group:'Create a setup', target:'#new', title:'Start with a blank recipe', copy:'Click New setup. This practice run saves only if you choose to keep the bag at the end.'},
-    {group:'Create a setup', target:output, title:'Choose the finished item', copy:'Type Woolen Reagent Bag and pick the bag from the suggestions, or use the example below.', action:'Use example item', run() {
+    {group:'Setup', target:'#new', title:'Start with a blank recipe', copy:'Choose New setup to build a bag alongside your saved recipes.'},
+    {group:'Setup', target:output, title:'Choose the finished item', copy:'Type Woolen Reagent Bag and pick the bag from the suggestions, or use the example below.', action:'Use example item', run() {
       const field = document.querySelector(output);
       field.focus({preventScroll:true});
       field.value = bag;
       field.dispatchEvent(new Event('input',{bubbles:true}));
       field.blur();
     }},
-    {group:'Build the recipe', target:'[data-recipe-for=""]', title:'Look up the bag recipe', copy:'Click Use Tailoring recipe to see how many bolts, thread and dye go into one bag.'},
-    {group:'Build the recipe', target:'#lookup-apply', title:'Add the three reagents', copy:'Review the quantities above, then click Apply recipe to put them in your editor.'},
-    {group:'Build the recipe', target:boltRecipe, title:'Can you make the bolts?', copy:'Click the recipe button on Bolt of Woolen Cloth. Adding its materials lets you compare buying bolts with making them.'},
-    {group:'Build the recipe', target:'#lookup-apply', title:'Add the cloth', copy:'One bolt takes three Wool Cloth. Click Apply recipe to nest the cloth underneath the bolt.'},
-    {group:'Set the quantity', target:batch, title:'How many bags?', copy:'Enter the number of crafts to price together. Try 5, then continue.', action:'Continue'},
-    {group:'Price the batch', target:'#import-prices', title:'Bring in prices', copy:'Click Import AH prices. We’ll use a practice scan so you can try this without visiting an auctioneer.'},
-    {group:'Price the batch', target:'#price-csv', title:'Try an Auctionator export', copy:'In game, copy Export Results from your shopping list. Here, use the practice scan below to fill the same box.',action:'Use practice scan',run() {
+    {group:'Setup', target:batch, title:'How many bags?', copy:'Enter the number of crafts to price together. Try 5, then continue.', action:'Continue'},
+    {group:'Recipe', target:'[data-recipe-for=""]', title:'Look up the bag recipe', copy:'Click Use Tailoring recipe to see how many bolts, thread and dye go into one bag.'},
+    {group:'Recipe', target:'#lookup-apply', title:'Add the three reagents', copy:'One bag uses 3 bolts, 1 thread and 1 dye. Choose Apply recipe to add them.'},
+    {group:'Recipe', target:boltRecipe, title:'Can you make the bolts?', copy:'Click the recipe button on Bolt of Woolen Cloth. Adding its materials lets you compare buying bolts with making them.'},
+    {group:'Recipe', target:'#lookup-apply', title:'Add the cloth', copy:'One bolt takes three Wool Cloth. Click Apply recipe to nest the cloth underneath the bolt.'},
+    {group:'Prices', target:'#import-prices', title:'Bring in prices', copy:'Click Import AH prices. We’ll use a practice scan so you can try this without visiting an auctioneer.'},
+    {group:'Prices', target:'#price-csv', title:'Try an Auctionator export', copy:'In game, copy Export Results from your shopping list. Here, use the practice scan below to fill the same box.',action:'Use practice scan',run() {
       $('price-csv').value = prices;
       $('price-csv').dispatchEvent(new Event('input',{bubbles:true}));
     }},
-    {group:'Price the batch', target:'#apply-prices', title:'Review and apply', copy:'The preview pairs the bag’s sale price with each material’s buy price. Click Apply prices.'},
-    {group:'Read the results', target:'#view', title:'See the batch', copy:'Click Show results to put profit, the shopping list and the craft steps together.'},
-    {group:'Read the results', target:'#analysis .profit', title:'Your bag estimate', copy:'Batch profit covers every bag at the practice prices. The shopping list includes loose cloth because crafting bolts is cheaper. Keep the setup to try your own prices.',action:'Keep practice setup'}
+    {group:'Prices', target:'#apply-prices', title:'Review and apply', copy:'The preview pairs the bag’s sale price with each material’s buy price. Click Apply prices.'},
+    {group:'Results', target:'#view', title:'See the batch', copy:'Click Show results to put profit, the shopping list and the craft steps together.'},
+    {group:'Results', target:'#analysis .profit', title:'Your bag estimate', copy:'Your bag is saved with sample prices. The shopping list calls for loose cloth because crafting the bolts costs less. You can now edit the batch or apply your own prices.',action:'Continue with this setup'}
   ];
-  let original, index = -1, target, frame, transition;
+  const phases = ['Setup','Recipe','Prices','Results'];
+  let practicing = false, index = -1, target, frame, transition;
   const current = () => steps[index];
   const findTarget = () => typeof current().target === 'function' ? current().target() : document.querySelector(current().target);
+  function frameRect(element, rect, pad) {
+    Object.assign(element.style, {left:rect.left-pad+'px', top:rect.top-pad+'px',
+      width:rect.width+2*pad+'px', height:rect.height+2*pad+'px'});
+  }
   function place() {
-    if (!practicing) return;
+    if (!practicing || help.open) return;
     target = findTarget();
     if (!target) return;
+    const viewport = window.visualViewport;
+    // Keep the instructions above the software keyboard.
+    const inset = viewport ? Math.max(0,innerHeight-viewport.height-viewport.offsetTop) : 0;
+    tip.style.bottom = (inset + (innerWidth <= 600 ? 6 : 12)) + 'px';
+    document.body.style.setProperty('--coach-space',(inset+tip.offsetHeight+24)+'px');
     const anchor = target.getBoundingClientRect();
-    let r = anchor;
+    frameRect($('tour-ring'),anchor,3);
+    $('tour-ring').classList.toggle('point-left',anchor.right+22>innerWidth);
+    const dialog = target.closest('dialog');
+    layer.classList.toggle('in-dialog',Boolean(dialog));
+    if (dialog) return; // The native backdrop already leaves the whole dialog readable.
+    const context = target.closest('.fields,.finished-actions,.ingredient,section') || target;
+    let rect = context.getBoundingClientRect();
     const list = $('item-suggestions');
     if (current().target === output && !list.hidden) {
       const options = list.getBoundingClientRect();
-      const x = Math.min(anchor.left,options.left), y = Math.min(anchor.top,options.top);
-      r = new DOMRect(x,y,Math.max(anchor.right,options.right)-x,Math.max(anchor.bottom,options.bottom)-y);
+      const x = Math.min(rect.left,options.left), y = Math.min(rect.top,options.top);
+      rect = new DOMRect(x,y,Math.max(rect.right,options.right)-x,Math.max(rect.bottom,options.bottom)-y);
     }
-    const viewport = window.visualViewport;
-    const top = viewport?.offsetTop || 0, left = viewport?.offsetLeft || 0;
-    const width = viewport?.width || innerWidth, bottom = top + (viewport?.height || innerHeight);
-    const h = tip.offsetHeight, w = tip.offsetWidth;
-    const x = Math.max(left+8,Math.min(r.left,left+width-w-8));
-    const below = bottom-r.bottom >= h+18 || r.top-top < h+18 && bottom-r.bottom >= r.top-top;
-    const y = Math.max(top+6,Math.min(bottom-h-6,below ? r.bottom+14 : r.top-h-14));
-    Object.assign($('tour-ring').style,{left:r.left-3+'px',top:r.top-3+'px',width:r.width+6+'px',height:r.height+6+'px'});
-    Object.assign(tip.style,{left:x+'px',top:y+'px'});
-    tip.dataset.side = below ? 'below' : 'above';
-    tip.style.setProperty('--arrow',Math.max(12,Math.min(w-24,anchor.left+anchor.width/2-x-6))+'px');
+    frameRect($('tour-context'),rect,5);
+  }
+  function revealTarget() {
+    const anchor = target.getBoundingClientRect();
+    const dock = tip.getBoundingClientRect();
+    const dialog = target.closest('dialog');
+    const view = window.visualViewport;
+    const top = dialog ? dialog.getBoundingClientRect().top : view?.offsetTop || 0;
+    let bottom = dialog ? dialog.getBoundingClientRect().bottom : top+(view?.height || innerHeight);
+    if (anchor.right > dock.left && anchor.left < dock.right) bottom = Math.min(bottom,dock.top-4);
+    const gapBelow = current().target === output && !dialog ? Math.min(100,(bottom-top)/4) : 0;
+    const delta = anchor.top < top+12 ? anchor.top-top-12 : Math.max(0,anchor.bottom+gapBelow-bottom+12);
+    if (Math.abs(delta)>1) {
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      (dialog || window).scrollBy({top:delta,behavior:smooth?'smooth':'instant'});
+    }
   }
   function reposition() {
     cancelAnimationFrame(frame);
     if (practicing) frame = requestAnimationFrame(place);
   }
   new MutationObserver(reposition).observe($('item-suggestions'),{attributes:true,childList:true});
+  new ResizeObserver(reposition).observe(tip);
   function showStep() {
     const step = current();
     target = findTarget();
-    if (!target) {finish(false);return;}
+    if (!target) {finish();return;}
     const host = target.closest('dialog') || document.body;
     if (layer.parentElement !== host) host.append(layer);
     layer.hidden = false;
     layer.showPopover?.();
-    $('tour-progress').textContent = 'Guided setup · ' + step.group;
+    const phase = phases.indexOf(step.group);
+    $('tour-progress').textContent = (phase+1)+' of 4 · '+step.group;
+    tip.querySelectorAll('.tour-meter i').forEach((bar,i) => {
+      bar.classList.toggle('complete',i<phase);
+      bar.classList.toggle('current',i===phase);
+    });
     $('tour-title').textContent = step.title;
     $('tour-copy').textContent = step.copy;
     $('tour-pictures').hidden = step.target !== '#price-csv';
     next.hidden = !step.action;
     next.textContent = step.action || '';
     next.disabled = false;
-    $('tour-exit').textContent = index === steps.length-1 ? 'Discard practice setup' : 'Exit walkthrough';
     target.setAttribute('aria-describedby','tour-title tour-copy');
-    target.scrollIntoView({block:'center',behavior:'instant'});
-    if (target.matches('button,input,textarea')) target.focus({preventScroll:true});
-    else next.focus({preventScroll:true});
+    (target.matches('button,input,textarea') ? target : next).focus({preventScroll:true});
     place();
+    revealTarget();
     reposition();
   }
   function advance() {
@@ -186,29 +210,33 @@
   function start() {
     if (practicing) return;
     if (help.open) help.close();
-    original = state;
-    state = structuredClone(state);
+    const s = active();
+    const blank = s.name === 'New setup' && !isAcquisition(s) && !s.output && !s.ingredients.length && !s.sale && !s.buyPrice;
     practicing = true;
-    index = 0;
+    document.body.classList.add('touring');
+    index = blank ? 1 : 0;
+    if (blank) {
+      $('setup').open = true;
+      $('recipe').open = true;
+    }
     showStep();
   }
-  function finish(keep) {
+  function finish() {
     clearTimeout(transition);
-    const draft = active();
     practicing = false;
     target?.removeAttribute('aria-describedby');
-    layer.hidePopover?.();layer.hidden = true;document.body.append(layer);
+    layer.hidePopover?.();
+    layer.hidden = true;
+    document.body.append(layer);
+    document.body.classList.remove('touring');
+    document.body.style.removeProperty('--coach-space');
     for (const id of ['recipe-dialog','price-dialog']) if ($(id).open) $(id).close();
-    state = original;original = null;index = -1;
-    if (keep) {
-      draft.name = 'Practice · ' + bag;
-      append(draft);
-    } else render();
-    (active() ? $('guide-open') : $('guide-start')).focus();
+    index = -1;
+    $('view').focus({preventScroll:true});
   }
   next.onclick = () => {
     if (!practicing) return;
-    if (index === steps.length-1) {finish(true);return;}
+    if (index === steps.length-1) {finish();return;}
     if (current().target === batch && !positive(active().batch)) {
       $('tour-copy').textContent = 'Enter a whole number of crafts greater than zero, then continue.';
       target.focus();return;
@@ -222,12 +250,12 @@
     openHelp(true);
   };
   help.addEventListener('close', () => {
-    if (practicing && current().target === '#price-csv') showStep();
+    if (practicing && $('price-dialog').open) showStep();
   });
-  $('tour-exit').onclick = () => finish(false);
-  $('guide-start').onclick = $('guide-open').onclick = $('help-replay').onclick = start;
+  $('tour-exit').onclick = () => finish();
+  $('guide-start').onclick = $('help-replay').onclick = start;
   function allowed(el) {
-    return target?.contains(el) || tip.contains(el) || (current().target === output && $('item-suggestions').contains(el));
+    return target?.contains(el) || tip.contains(el) || el.closest('#import-help,#lookup-close,#price-dialog button[value=cancel]') || (current().target === output && $('item-suggestions').contains(el));
   }
   document.addEventListener('pointerdown', e => {
     if (practicing && !help.open && !allowed(e.target)) e.preventDefault();
@@ -235,14 +263,18 @@
   document.addEventListener('click', e => {
     if (!practicing || help.open) return;
     if (!allowed(e.target)) {e.preventDefault();e.stopImmediatePropagation();return;}
+    if (e.target.closest('#lookup-close,#price-dialog button[value=cancel]')) {finish();return;}
     if (current().action || !target.contains(e.target)) return;
+    if (current().target === '#apply-prices' && $('price-csv').value === prices && active().name === bag) {
+      active().name = 'Practice · ' + bag;
+    }
     const before = index;
     clearTimeout(transition);
     transition = setTimeout(() => {if (practicing && before === index) advance();},0);
   },true);
   document.addEventListener('keydown', e => {
     if (!practicing || help.open) return;
-    if (e.key === 'Escape') {e.preventDefault();e.stopImmediatePropagation();finish(false);return;}
+    if (e.key === 'Escape') {e.preventDefault();e.stopImmediatePropagation();finish();return;}
     if (e.key === 'Tab') {
       const controls = [findTarget(),next,$('tour-pictures'),$('tour-exit')].filter(el=>el && !el.hidden && el.matches('button,input,textarea'));
       const i = controls.indexOf(document.activeElement);

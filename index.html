@@ -6,7 +6,7 @@
 <title>Shab's Shuffle Calculator</title>
 <link rel="icon" type="image/png" href="assets/biscuit-front.png">
 <link rel="preload" href="assets/shabs-script.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=guided-start">
+<link rel="stylesheet" href="style.css?v=guided-workspace">
 </head>
 <body>
 <header class="guild-banner">
@@ -22,10 +22,7 @@
   </div>
 </header>
 <main class="shell">
-<section id="welcome" hidden aria-labelledby="welcome-heading"><h2 id="welcome-heading">Build your first shuffle</h2>
-<p>See what to buy, what to craft, and what a batch could earn. Try a Woolen Reagent Bag with practice prices, or start with your own recipe.</p>
-<div id="welcome-actions"><button class="primary" id="guide-start">Guide me through a bag</button></div></section>
-<nav aria-label="Saved setups" class="library"><label>Saved setups<select id="saved"></select></label><button id="new">New setup</button><button data-tool="organize">Organize setups</button><button id="duplicate">Duplicate</button><button id="delete">Delete shuffle</button><button id="market-open">Market snapshot<small id="market-label"></small></button><button id="import-prices">Import AH prices</button><button id="view" class="primary">Show results</button></nav>
+<nav aria-label="Saved setups" class="library"><label>Saved setups<select id="saved"></select></label><button id="new">New setup</button><button id="guide-start" title="Build a Woolen Reagent Bag with guidance">Guide me</button><button data-tool="organize">Organize setups</button><button id="duplicate">Duplicate</button><button id="delete">Delete shuffle</button><button id="market-open">Market snapshot<small id="market-label"></small></button><button id="import-prices">Import AH prices</button><button id="view" class="primary">Show results</button></nav>
 <dialog id="market-dialog" aria-labelledby="market-title">
 <div class="market-head"><div><small>US auction houses</small><h2 id="market-title">Market snapshot</h2></div><button id="market-close">Close</button></div>
 <div class="market-selectors"><label>Ruleset<select id="market-ruleset"></select></label><label>Faction<select id="market-faction"></select></label></div>
@@ -45,13 +42,17 @@
 <div class="import-actions"><button value="cancel">Cancel</button><button id="apply-prices" type="button" class="primary" disabled>Apply prices</button></div>
 </form></dialog>
 <p id="import-status" role="status" hidden></p>
-<nav class="work-tools" aria-label="Planning and sales"><button data-tool="planner">Batch planner</button><button data-tool="compare">Compare shuffles</button><button data-tool="ledger">Sales ledger</button><button id="guide-open">Quick start</button><button id="help-open">Help</button>
+<nav class="work-tools" aria-label="Planning and sales"><button data-tool="planner">Batch planner</button><button data-tool="compare">Compare shuffles</button><button data-tool="ledger">Sales ledger</button><button id="help-open">Help</button>
 <label class="coin-toggle"><input type="checkbox" id="coin-icons"> WoW coin icons</label></nav>
 <div id="item-suggestions" role="listbox" aria-label="Matching Forever items" hidden></div>
 <dialog id="recipe-dialog" aria-labelledby="lookup-title"><div class="market-head"><h2 id="lookup-title">Import recipe</h2><button id="lookup-close">Close</button></div><div id="lookup-body"></div></dialog>
-<div id="tour-layer" hidden popover="manual"><div id="tour-ring"></div><aside id="tour-tip" aria-label="Guided setup">
-<small id="tour-progress"></small><h3 id="tour-title"></h3><p id="tour-copy"></p>
-<div class="tour-actions"><button id="tour-next" class="primary" hidden>Continue</button><button id="tour-pictures" hidden>See in-game steps</button><button id="tour-exit">Exit walkthrough</button></div></aside></div>
+<div id="tour-layer" hidden popover="manual">
+<div id="tour-context" aria-hidden="true"></div><div id="tour-ring" aria-hidden="true"></div>
+<aside id="tour-tip" aria-label="Guided setup">
+<button id="tour-exit" type="button" aria-label="Close guide and keep my work" title="Close guide and keep my work">×</button>
+<div class="tour-meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div aria-live="polite" aria-atomic="true"><small id="tour-progress"></small><h3 id="tour-title"></h3><p id="tour-copy"></p></div>
+<div class="tour-actions"><button id="tour-next" class="primary" hidden>Continue</button><button id="tour-pictures" hidden>See in-game steps</button></div></aside></div>
 <dialog id="help-dialog" aria-labelledby="help-title"><div class="market-head"><h2 id="help-title">Calculator help</h2><button id="help-close">Close</button></div>
 <label>Find a topic<input type="search" id="help-search" placeholder="Try purchase total or Auctionator"></label>
 <div id="help-topics"></div><p id="help-none" hidden>No topics match. Try a shorter search.</p>
@@ -73,4 +74,4 @@
 <div class="materials"><h3>Reagents for one craft</h3><div id="ingredients"></div><button id="add">+ Add reagent</button></div>
 </div></details></div>
 <aside id="analysis" aria-label="Shuffle results"></aside></div><footer class="storage-note">Recipes save in this browser · Item and recipe data from <a href="https://forever-ah.com/api/" target="_blank" rel="noopener">Forever AH</a> and Blizzard’s Battle.net API · Tooltips by <a href="https://www.wowhead.com/forever/tooltips" target="_blank" rel="noopener">Wowhead</a></footer></main>
-<script src="calc.js?v=guided-start"></script><script src="assets/forever-catalog.js"></script><script src="catalog.js?v=guided-start"></script><script src="app.js?v=guided-start"></script><script src="market.js?v=guided-start"></script><script src="workshop.js?v=guided-start"></script><script src="guide.js?v=guided-start"></script><script>window.whTooltips = {colorLinks:false,iconizeLinks:false,renameLinks:false};</script><script async src="https://wow.zamimg.com/js/tooltips.js"></script></body></html>
+<script src="calc.js?v=guided-workspace"></script><script src="assets/forever-catalog.js"></script><script src="catalog.js?v=guided-workspace"></script><script src="app.js?v=guided-workspace"></script><script src="market.js?v=guided-workspace"></script><script src="workshop.js?v=guided-workspace"></script><script src="guide.js?v=guided-workspace"></script><script>window.whTooltips = {colorLinks:false,iconizeLinks:false,renameLinks:false};</script><script async src="https://wow.zamimg.com/js/tooltips.js"></script></body></html>

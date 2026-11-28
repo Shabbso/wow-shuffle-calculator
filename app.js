@@ -58,7 +58,13 @@ function newShuffle(name = 'New shuffle') {
 let state;
 try { state = JSON.parse(localStorage.getItem(key)); } catch {}
 if (!Array.isArray(state?.shuffles)) state = {active:null, shuffles:[]};
-let practicing = false;
+function ensureWorkspace() {
+  if (state.shuffles.length) return;
+  const blank = newShuffle('New setup');
+  state.shuffles.push(blank);
+  state.active = blank.id;
+}
+ensureWorkspace();
 
 const active = () => state.shuffles.find(shuffle => shuffle.id === state.active) || state.shuffles[0];
 const isAcquisition = s => s.kind === 'acquisition';
@@ -69,7 +75,6 @@ function setKind(s, kind) {
   s.kind = kind;
 }
 function save() {
-  if (practicing) return;
   try { localStorage.setItem(key, JSON.stringify(state)); }
   catch {
     $('storage').hidden = false;
@@ -224,16 +229,6 @@ function renderMenu() {
 function render() {
   const s = active();
   clearPriceNotice();
-  document.body.classList.toggle('empty-library', !s);
-  $('welcome').hidden = Boolean(s);
-  const newButton = $('new');
-  if (!s) {
-    $('welcome-actions').append(newButton);
-    return;
-  }
-  if (newButton.parentElement === $('welcome-actions')) {
-    document.querySelector('[data-tool="organize"]').before(newButton);
-  }
   $('market-label').textContent = pricingMarket(s).label;
   renderMenu();
   for (const id of ['setup', 'recipe']) $(id).open = !s.collapsed?.[id];
@@ -454,6 +449,7 @@ function deleteShuffle() {
   if (!confirm(`Delete the saved setup “${active().name || 'Untitled shuffle'}” and its recipe?`)) return;
   state.shuffles = state.shuffles.filter(shuffle => shuffle.id !== active().id);
   state.active = state.shuffles[0]?.id || null;
+  ensureWorkspace();
   save();
   render();
   (active() ? $('saved') : $('new')).focus();

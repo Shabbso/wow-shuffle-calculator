@@ -317,23 +317,30 @@ button.primary:hover,#add:hover {background:#193d69}
 .market-selectors label {flex:1 1 130px}
 .market-selectors select {width:100%}
 
-.empty-library .library,.empty-library .layout,.empty-library .work-tools [data-tool],.empty-library #guide-open {display:none}
-#welcome {margin:clamp(24px,7vh,80px) auto 18px;max-width:720px;padding:clamp(20px,4vw,44px);border-top:3px solid #bc965e}
-#welcome h2 {font:600 clamp(1.7rem,4vw,2.4rem)/1.15 Georgia,serif}
-#welcome p {margin:12px 0 20px;max-width:54ch;color:var(--muted)}
-#welcome-actions,.tour-actions {display:flex;gap:8px;flex-wrap:wrap}
-.empty-library .work-tools {justify-content:center}
+#guide-start {color:var(--blue);background:#edf4fb;border-color:#b4c6d9}
+body.touring {padding-bottom:var(--coach-space,180px)}
 #tour-layer {position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;border:0;margin:0;padding:0;overflow:hidden;pointer-events:none;z-index:1000;color:var(--ink)}
-#tour-ring {position:absolute;border-radius:7px;box-shadow:0 0 0 3px #efc978,0 0 0 9999px #102139b8;pointer-events:none}
-#tour-tip {position:absolute;pointer-events:auto;background:var(--paper);border:1px solid #b49562;border-radius:9px;padding:12px 15px;width:min(345px,calc(100% - 20px));box-shadow:0 7px 26px #0c1b3480}
-#tour-tip:before {content:"";position:absolute;left:var(--arrow);width:12px;height:12px;transform:rotate(45deg);background:var(--paper)}
-#tour-tip[data-side="below"]:before {top:-7px;border-left:1px solid #b49562;border-top:1px solid #b49562}
-#tour-tip[data-side="above"]:before {bottom:-7px;border-right:1px solid #b49562;border-bottom:1px solid #b49562}
-#tour-tip small {color:var(--blue);font-weight:700}
-#tour-tip h3 {font:600 1.18rem Georgia,serif;margin:4px 0}
-#tour-tip p {font-size:.92rem;margin:4px 0 10px}
-#tour-tip button {min-height:32px}
-#tour-exit {margin-left:auto}
+#tour-context,#tour-ring {position:absolute;pointer-events:none;border-radius:7px}
+#tour-context {box-shadow:0 0 0 9999px #1021398c}
+#tour-layer.in-dialog #tour-context {display:none}
+#tour-ring {border:2px solid #e9b857;box-shadow:0 0 0 1px #6b542c}
+#tour-ring::after {content:"";position:absolute;left:100%;top:50%;transform:translate(5px,-50%);border:7px solid transparent;border-right:10px solid #efbf64;border-left:0;filter:drop-shadow(0 1px 1px #503d28)}
+#tour-ring.point-left::after {left:auto;right:100%;transform:translate(-5px,-50%) rotate(180deg)}
+#tour-tip {position:absolute;right:14px;bottom:12px;pointer-events:auto;max-height:70%;overflow:auto;width:min(355px,calc(100% - 24px));padding:14px 17px;background:var(--paper);border:1px solid #a28b61;border-radius:10px;box-shadow:0 6px 24px #12273d44}
+#tour-tip small {color:var(--blue);font-size:.76rem;font-weight:700}
+#tour-tip h3 {font:600 1.18rem/1.25 Georgia,serif;margin:4px 0}
+#tour-tip p {font-size:.92rem;line-height:1.4}
+#tour-tip .tour-actions {display:flex;gap:8px;flex-wrap:wrap}
+.tour-actions button:not([hidden]) {margin-top:10px}
+.tour-meter {display:flex;gap:4px;width:80px;margin:0 0 6px}
+.tour-meter i {background:#dce2e7;height:3px;border-radius:2px;flex:1}
+.tour-meter i.complete {background:#477196}
+.tour-meter i.current {background:#b18439}
+#tour-exit {position:absolute;right:6px;top:5px;width:32px;min-height:32px;border:0;background:transparent;color:var(--muted);font:1.3rem/1 system-ui;padding:0}
+#tour-exit:hover {background:#e8eef3}
+body.touring :is(#price-dialog,#recipe-dialog)[open] {bottom:var(--coach-space,180px);max-height:calc(100dvh - var(--coach-space,180px) - 20px)}
+@media (max-width:600px) {#tour-tip {left:8px;right:8px;bottom:6px;width:auto;padding:11px 14px}}
+@media (prefers-reduced-motion:no-preference) {#tour-title,#tour-copy {animation:tip-in .16s ease-out} @keyframes tip-in {from {opacity:.6} to {opacity:1}}}
 #help-dialog {width:min(680px,calc(100% - 24px));max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:18px}
 #help-dialog::backdrop {background:#102339aa}
 #help-dialog .market-head {position:sticky;top:-18px;background:var(--paper);padding:8px 0;z-index:1}
