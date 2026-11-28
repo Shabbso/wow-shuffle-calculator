@@ -12,7 +12,7 @@ const pricingMarkets = [
   ['Roleplay PvP', 'Horde', 124, 15], ['Roleplay PvP', 'Alliance', 123, 14]
 ].map(([ruleset, faction, id, key]) => ({ruleset, faction, id, key, label: `US · ${ruleset} · ${faction}`}));
 function pricingMarket(setup) {
-  return pricingMarkets.find(m => m.id === setup.marketHouseId) || pricingMarkets[0];
+  return pricingMarkets.find(m => m.id === setup?.marketHouseId) || pricingMarkets[0];
 }
 function marketItemPrefix(market) {
   // Existing snapshots and planner tiers belong to US Normal Horde.
@@ -55,23 +55,10 @@ function newShuffle(name = 'New shuffle') {
     batch: '1', fee: '5', extra: '0c', target: '1c', ingredients: []};
 }
 
-function example() {
-  const shuffle = {...newShuffle('Woolen Reagent Bag'), output: 'Woolen Reagent Bag', sale: '1g50s', batch: '20', collapsed: {setup: true}};
-  const dye = item('Cerulean Dye', '1', '1g25s');
-  dye.children = [item('Frilled Lichen', '2', '68s58c'), item('Empty Vial', '1', '0c')];
-  shuffle.ingredients = [
-    {...item('Bolt of Woolen Cloth', '3', '5s9c'), children: [item('Wool Cloth', '3')]},
-    item('Fine Thread', '1', '1s'), dye
-  ];
-  return shuffle;
-}
-
 let state;
 try { state = JSON.parse(localStorage.getItem(key)); } catch {}
-if (!state?.shuffles?.length) {
-  const seed = example();
-  state = {active: seed.id, shuffles: [seed], showGuideInvite:true};
-}
+if (!Array.isArray(state?.shuffles)) state = {active:null, shuffles:[]};
+let practicing = false;
 
 const active = () => state.shuffles.find(shuffle => shuffle.id === state.active) || state.shuffles[0];
 const isAcquisition = s => s.kind === 'acquisition';
@@ -82,6 +69,7 @@ function setKind(s, kind) {
   s.kind = kind;
 }
 function save() {
+  if (practicing) return;
   try { localStorage.setItem(key, JSON.stringify(state)); }
   catch {
     $('storage').hidden = false;
@@ -236,6 +224,16 @@ function renderMenu() {
 function render() {
   const s = active();
   clearPriceNotice();
+  document.body.classList.toggle('empty-library', !s);
+  $('welcome').hidden = Boolean(s);
+  const newButton = $('new');
+  if (!s) {
+    $('welcome-actions').append(newButton);
+    return;
+  }
+  if (newButton.parentElement === $('welcome-actions')) {
+    document.querySelector('[data-tool="organize"]').before(newButton);
+  }
   $('market-label').textContent = pricingMarket(s).label;
   renderMenu();
   for (const id of ['setup', 'recipe']) $(id).open = !s.collapsed?.[id];
@@ -387,6 +385,7 @@ function syncView() {
 for (const id of ['setup', 'recipe']) {
   $(id).ontoggle = () => {
     const shuffle = active();
+    if (!shuffle) return;
     shuffle.collapsed ??= {};
     shuffle.collapsed[id] = !$(id).open;
     syncView();
@@ -454,11 +453,10 @@ $('finished-action').onclick = () => {
 function deleteShuffle() {
   if (!confirm(`Delete the saved setup “${active().name || 'Untitled shuffle'}” and its recipe?`)) return;
   state.shuffles = state.shuffles.filter(shuffle => shuffle.id !== active().id);
-  if (!state.shuffles.length) state.shuffles.push(newShuffle());
-  state.active = state.shuffles[0].id;
+  state.active = state.shuffles[0]?.id || null;
   save();
   render();
-  $('saved').focus();
+  (active() ? $('saved') : $('new')).focus();
 }
 $('delete').onclick = deleteShuffle;
 $('delete-current').onclick = deleteShuffle;
