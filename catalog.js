@@ -64,7 +64,61 @@ function itemSuggestions(query) {
   return hits.slice(0,7).map(x=>x.entry);
 }
 
+// Wowhead appends its floating UI to body. Native modal dialogs and the guide
+// paint above body regardless of z-index. Keep Wowhead's own tooltip and its
+// document/viewport coordinates, but display it in the active top layer.
+function enableItemTooltipLayer() {
+  const guide = $('tour-layer');
+  const portal = document.createElement('div');
+  portal.id = 'item-tooltip-layer';
+  portal.setAttribute('popover','manual');
+  if (!portal.showPopover) return;
+  const roots = '.wowhead-tooltip, #wowhead-tooltip-screen';
+  let host;
+
+  function adopt(node) {
+    if (node.parentElement === document.body && node.matches?.(roots)) portal.append(node);
+  }
+  const observer = new MutationObserver(records => {
+    for (const record of records) record.addedNodes.forEach(adopt);
+  });
+  function restore() {
+    if (!host) return;
+    observer.disconnect();
+    window.WH?.Tooltips?.clearTouchTooltip?.();
+    document.body.append(...portal.children);
+    portal.hidePopover();
+    portal.remove();
+    host = null;
+  }
+  function prepare(event) {
+    const link = event.target.closest?.('a.game-item');
+    if (!link) return;
+    // Recipe rows can be rendered after Wowhead's initial scan for touch links.
+    if (event.type === 'touchstart') window.WH?.Tooltips?.attachTouchTooltips?.(link.parentElement);
+    const dialog = link.closest('dialog[open]');
+    const surface = dialog || (!guide.hidden && guide);
+    if (surface === host) return;
+    restore();
+    if (!surface) return;
+    host = surface;
+    host.append(portal);
+    portal.showPopover();
+    document.body.querySelectorAll(':scope > .wowhead-tooltip, :scope > #wowhead-tooltip-screen').forEach(adopt);
+    observer.observe(document.body,{childList:true});
+  }
+  document.addEventListener('pointerover',prepare,true);
+  document.addEventListener('touchstart',prepare,{capture:true,passive:true});
+  document.addEventListener('beforetoggle',event=>{
+    if (host && event.newState === 'closed' && (event.target === host || event.target.contains(host))) restore();
+  },true);
+  document.addEventListener('close',event=>{
+    if (host && event.target === host) restore();
+  },true);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  enableItemTooltipLayer();
   const list = $('item-suggestions'), dialog = $('recipe-dialog');
   const queryCache = new Set(), icons = new Map();
   let session, recipeController, timer;

@@ -255,7 +255,7 @@
   $('tour-exit').onclick = () => finish();
   $('guide-start').onclick = $('help-replay').onclick = start;
   function allowed(el) {
-    return target?.contains(el) || tip.contains(el) || el.closest('#import-help,#lookup-close,#price-dialog button[value=cancel]') || (current().target === output && $('item-suggestions').contains(el));
+    return target?.contains(el) || tip.contains(el) || el.closest('a.game-item,#item-tooltip-layer,#import-help,#lookup-close,#price-dialog button[value=cancel]') || (current().target === output && $('item-suggestions').contains(el));
   }
   document.addEventListener('pointerdown', e => {
     if (practicing && !help.open && !allowed(e.target)) e.preventDefault();
@@ -274,6 +274,9 @@
   },true);
   document.addEventListener('keydown', e => {
     if (!practicing || help.open) return;
+    if (e.key === 'Escape' && document.querySelector('#item-tooltip-layer #wowhead-tooltip-screen')?.getClientRects().length) {
+      e.preventDefault();e.stopImmediatePropagation();window.WH?.Tooltips?.clearTouchTooltip?.();return;
+    }
     if (e.key === 'Escape') {e.preventDefault();e.stopImmediatePropagation();finish();return;}
     if (e.key === 'Tab') {
       const controls = [findTarget(),next,$('tour-pictures'),$('tour-exit')].filter(el=>el && !el.hidden && el.matches('button,input,textarea'));
